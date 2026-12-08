@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAPORAN PUSBAN HELPDESK BATOLA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2canvas & jsPDF for Direct PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Variabel tema dinamis bawaan (Zamrud Batola) */
+        :root {
+            --accent-400: #34d399;
+            --accent-500: #10b981;
+            --accent-600: #059669;
+            --accent-rgb: 16, 185, 129;
+            --accent-soft-rgb: 52, 211, 153;
+            --aurora-1: rgba(16, 185, 129, 0.22);
+            --aurora-2: rgba(20, 184, 166, 0.16);
+            --aurora-3: rgba(59, 130, 246, 0.11);
+        }
+
+        body {
+            background-color: #060a14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            transition: background-color 0.6s ease, color 0.4s ease;
+        }
+
+        /* Latar belakang aurora hidup dinamis */
+        .living-aurora-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.12), transparent 55%),
+                        linear-gradient(180deg, #070c18 0%, #060a14 100%);
+            transition: background 0.9s ease;
+        }
+
+        .aurora-blob {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(85px);
+            opacity: 0.85;
+            transition: background 1.2s ease, transform 1.2s ease;
+            will-change: transform;
+        }
+
+        .aurora-blob-1 {
+            width: 48vw;
+            height: 48vw;
+            min-width: 320px;
+            min-height: 320px;
+            top: -14%;
+            left: -10%;
+            background: var(--aurora-1);
+            animation: auroraDrift1 16s ease-in-out infinite alternate;
+        }
+
+        .aurora-blob-2 {
+            width: 42vw;
+            height: 42vw;
+            min-width: 280px;
+            min-height: 280px;
+            top: 18%;
+            right: -12%;
+            background: var(--aurora-2);
+            animation: auroraDrift2 20s ease-in-out infinite alternate;
+        }
+
+        .aurora-blob-3 {
+            width: 46vw;
+            height: 46vw;
+            min-width: 300px;
+            min-height: 300px;
+            bottom: -18%;
+            left: 24%;
+            background: var(--aurora-3);
+            animation: auroraDrift3 24s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraDrift1 {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(7vw, 5vh) scale(1.12); }
+            100% { transform: translate(3vw, 10vh) scale(0.95); }
+        }
+
+        @keyframes auroraDrift2 {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(-8vw, 6vh) scale(1.15); }
+            100% { transform: translate(-4vw, -5vh) scale(0.94); }
+        }
+
+        @keyframes auroraDrift3 {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(6vw, -7vh) scale(1.1); }
+            100% { transform: translate(-6vw, -3vh) scale(1.04); }
+        }
+
+        /* Utilitas warna tema dinamis */
+        .theme-glass {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(var(--accent-soft-rgb), 0.12);
+            transition: border-color 0.4s ease, box-shadow 0.5s ease, transform 0.25s ease;
+        }
+
+        .theme-glass:hover {
+            border-color: rgba(var(--accent-soft-rgb), 0.28);
+        }
+
+        .theme-btn-primary {
+            background-color: var(--accent-600);
+            box-shadow: 0 8px 20px -6px rgba(var(--accent-rgb), 0.55);
+            transition: background-color 0.35s ease, box-shadow 0.35s ease, transform 0.15s ease;
+        }
+
+        .theme-btn-primary:hover {
+            background-color: var(--accent-500);
+            box-shadow: 0 10px 24px -5px rgba(var(--accent-rgb), 0.7);
+        }
+
+        .theme-btn-soft {
+            background-color: rgba(var(--accent-rgb), 0.14);
+            color: var(--accent-400);
+            border-color: rgba(var(--accent-rgb), 0.32);
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn-soft:hover {
+            background-color: rgba(var(--accent-rgb), 0.24);
+            color: #ffffff;
+        }
+
+        .theme-text-accent {
+            color: var(--accent-400);
+            transition: color 0.35s ease;
+        }
+
+        .theme-icon-box {
+            background-color: rgba(var(--accent-rgb), 0.14);
+            border-color: rgba(var(--accent-rgb), 0.32);
+            color: var(--accent-400);
+            transition: all 0.35s ease;
+        }
+
+        .theme-focus:focus {
+            outline: none;
+            border-color: var(--accent-500);
+            box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
+        }
+
+        /* Animasi mini arena berkelahi */
+        .fight-arena {
+            background: radial-gradient(circle at 50% 25%, rgba(var(--accent-rgb), 0.18), rgba(2, 6, 23, 0.92) 72%);
+            border: 1px solid rgba(var(--accent-rgb), 0.28);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fighter-unit {
+            width: 84px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        .fighter-left {
+            animation: fighterLeftBrawl var(--fight-speed, 1.55s) ease-in-out infinite;
+        }
+
+        .fighter-right {
+            transform: scaleX(-1);
+            animation: fighterRightBrawl var(--fight-speed, 1.55s) ease-in-out infinite;
+        }
+
+        .fighter-right-inner {
+            transform: scaleX(-1);
+        }
+
+        @keyframes fighterLeftBrawl {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            18% { transform: translate(6px, -4px) rotate(-6deg); }
+            34% { transform: translate(58px, -2px) rotate(14deg); }
+            48% { transform: translate(12px, 2px) rotate(-8deg); }
+            68% { transform: translate(46px, -6px) rotate(10deg); }
+            84% { transform: translate(-4px, 1px) rotate(-3deg); }
+        }
+
+        @keyframes fighterRightBrawl {
+            0%, 100% { transform: scaleX(-1) translate(0, 0) rotate(0deg); }
+            18% { transform: scaleX(-1) translate(6px, -4px) rotate(-6deg); }
+            34% { transform: scaleX(-1) translate(58px, -2px) rotate(14deg); }
+            48% { transform: scaleX(-1) translate(12px, 2px) rotate(-8deg); }
+            68% { transform: scaleX(-1) translate(46px, -6px) rotate(10deg); }
+            84% { transform: scaleX(-1) translate(-4px, 1px) rotate(-3deg); }
+        }
+
+        .punch-spark {
+            animation: sparkPop var(--fight-speed, 1.55s) ease-in-out infinite;
+        }
+
+        @keyframes sparkPop {
+            0%, 28%, 62%, 100% { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+            35%, 42% { opacity: 1; transform: scale(1.15) rotate(8deg); }
+            70%, 76% { opacity: 1; transform: scale(1.05) rotate(-8deg); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.45);
+        }
+
+        /* Gaya kertas pratinjau A4 Landscape */
+        #print-preview-sheet {
+            width: 1040px;
+            min-height: 710px;
+            background: #ffffff;
+            color: #0f172a;
+            padding: 34px 42px;
+            box-sizing: border-box;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65);
+            border-radius: 6px;
+            position: relative;
+        }
+
+        /* Mode bersih saat ekspor PDF */
+        #print-preview-sheet.pdf-export-clean {
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 28px 36px !important;
+        }
+
+        /* Print Media Query untuk cetak ke printer */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+            .living-aurora-bg {
+                display: none !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #print-preview-modal,
+            #print-preview-modal * {
+                visibility: visible;
+            }
+            #print-preview-modal {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            #print-toolbar {
+                display: none !important;
+            }
+            #print-preview-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            #print-preview-sheet {
+                width: 100% !important;
+                min-height: auto !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                padding: 6mm 10mm !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+    <!-- Latar belakang aurora hidup -->
+    <div class="living-aurora-bg" aria-hidden="true">
+        <div class="aurora-blob aurora-blob-1"></div>
+        <div class="aurora-blob aurora-blob-2"></div>
+        <div class="aurora-blob aurora-blob-3"></div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main App Container -->
+    <div id="app-shell" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Top Header -->
+        <header class="theme-glass flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 pb-5 pt-4 px-5 rounded-2xl border-b border-white/10">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <!-- Logo Instansi (Lambang Kabupaten Barito Kuala SELIDAH) -->
+                <div class="relative group shrink-0">
+                    <button type="button" onclick="openLogoModal()" title="Klik untuk ganti / reset logo instansi"
+                        class="w-12 h-12 rounded-xl bg-white/95 border border-white/20 flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer p-1">
+                        <img id="app-logo-img" src="" alt="Lambang Kabupaten Barito Kuala" class="w-full h-full object-contain">
+                    </button>
+                    <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] bg-slate-800 text-slate-200 px-2 py-0.5 rounded border border-white/10 shadow">
+                        Ganti Logo
+                    </span>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider theme-text-accent">
+                            PEMERINTAH KABUPATEN BARITO KUALA
+                        </span>
+                        <span class="text-slate-600">•</span>
+                        <span class="text-[11px] text-slate-400">LPSE &amp; INAPROC</span>
+                    </div>
+                    <h1 id="instansi-title" class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-0.5">
+                        LAPORAN PUSBAN HELPDESK BATOLA
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                        Pusat Bantuan Layanan Pengadaan Secara Elektronik — Pencatatan Tiket, Eskalasi &amp; Rekapitulasi Cetak
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons & Theme Switcher -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Pemilih Tema Warna Dinamis -->
+                <div class="flex items-center gap-1 px-2.5 py-1.5 bg-slate-900/80 border border-white/10 rounded-xl" title="Pilih Tema Warna Dinamis">
+                    <span class="text-[11px] font-medium text-slate-400 mr-1 hidden sm:inline">Tema:</span>
+                    <button type="button" data-theme-btn="emerald" onclick="setColorTheme('emerald')" title="Zamrud Batola (Hijau)"
+                        class="theme-swatch w-5 h-5 rounded-full bg-emerald-500 ring-2 ring-white/80 transition-transform hover:scale-110 cursor-pointer"></button>
+                    <button type="button" data-theme-btn="ocean" onclick="setColorTheme('ocean')" title="Samudra Govtech (Biru)"
+                        class="theme-swatch w-5 h-5 rounded-full bg-sky-500 opacity-75 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer"></button>
+                    <button type="button" data-theme-btn="nebula" onclick="setColorTheme('nebula')" title="Nebula Digital (Ungu)"
+                        class="theme-swatch w-5 h-5 rounded-full bg-violet-500 opacity-75 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer"></button>
+                    <button type="button" data-theme-btn="amber" onclick="setColorTheme('amber')" title="Senja Emas (Kuning/Oranye)"
+                        class="theme-swatch w-5 h-5 rounded-full bg-amber-500 opacity-75 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer"></button>
+                    <button type="button" data-theme-btn="rose" onclick="setColorTheme('rose')" title="Mawar Koral (Merah Muda)"
+                        class="theme-swatch w-5 h-5 rounded-full bg-rose-500 opacity-75 hover:opacity-100 transition-transform hover:scale-110 cursor-pointer"></button>
+                    <button type="button" id="auto-theme-btn" onclick="toggleAutoTheme()" title="Mode Hidup Otomatis (Ganti Warna Berkala)"
+                        class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 inline-flex items-center gap-1 transition-all cursor-pointer">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                        <span>Auto</span>
+                    </button>
+                </div>
+
+                <button onclick="openArchiveModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/10 text-sm font-medium rounded-xl transition-colors cursor-pointer" title="Lihat &amp; Kelola Arsip Tiket">
+                    <i data-lucide="archive" class="w-4 h-4 theme-text-accent"></i>
+                    <span class="hidden sm:inline">Arsip</span>
+                    <span id="archive-count-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-white/10 text-slate-200">0</span>
+                </button>
+
+                <button onclick="openArchiveAllModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/10 text-sm font-medium rounded-xl transition-colors cursor-pointer" title="Arsipkan Semua Tiket Aktif">
+                    <i data-lucide="folder-archive" class="w-4 h-4 text-amber-400"></i>
+                    <span class="hidden md:inline">Arsipkan Semua</span>
+                </button>
+
+                <button onclick="openOfficerModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/10 text-sm font-medium rounded-xl transition-colors cursor-pointer" title="Atur Nama &amp; Tanda Tangan Petugas untuk Cetak">
+                    <i data-lucide="pen-tool" class="w-4 h-4 theme-text-accent"></i>
+                    <span class="hidden md:inline">Nama &amp; TTD</span>
+                </button>
+
+                <button onclick="openPrintPreview()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/10 text-sm font-medium rounded-xl transition-colors cursor-pointer" title="Pratinjau Dokumen Cetak / PDF">
+                    <i data-lucide="printer" class="w-4 h-4 theme-text-accent"></i>
+                    <span>Cetak / PDF</span>
+                </button>
+
+                <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/10 text-sm font-medium rounded-xl transition-colors cursor-pointer" title="Ekspor Data ke CSV (Excel)">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 theme-text-accent"></i>
+                    <span class="hidden sm:inline">Ekspor CSV</span>
+                </button>
+
+                <button onclick="openTicketModal()" class="theme-btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-white text-sm font-semibold rounded-xl cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Catat Tiket</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Card 1: Total Tiket Masuk -->
+            <div onclick="filterByStatusCard('ALL')" class="theme-glass rounded-2xl p-5 hover:border-white/20 transition-all cursor-pointer group">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 group-hover:text-slate-200 transition-colors">
+                        Total Tiket Masuk
+                    </span>
+                    <div class="p-2 rounded-xl theme-icon-box border">
+                        <i data-lucide="ticket" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div id="kpi-total" class="text-3xl font-bold text-white mt-3">0</div>
+                <p class="text-xs text-slate-400 mt-1">Akumulasi seluruh laporan tercatat</p>
+            </div>
+
+            <!-- Card 2: Baru / Diproses -->
+            <div onclick="filterByStatusCard('ACTIVE')" class="theme-glass rounded-2xl p-5 hover:border-amber-500/40 transition-all cursor-pointer group">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 group-hover:text-amber-300 transition-colors">
+                        Baru / Diproses
+                    </span>
+                    <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div id="kpi-active" class="text-3xl font-bold text-amber-400 mt-3">0</div>
+                <p class="text-xs text-slate-400 mt-1">Menunggu tindak lanjut atau verifikasi</p>
+            </div>
+
+            <!-- Card 3: Escalated (LKPP) -->
+            <div onclick="filterByStatusCard('Escalated LKPP')" class="theme-glass rounded-2xl p-5 hover:border-rose-500/40 transition-all cursor-pointer group">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 group-hover:text-rose-300 transition-colors">
+                        Escalated (LKPP)
+                    </span>
+                    <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div id="kpi-escalated" class="text-3xl font-bold text-rose-400 mt-3">0</div>
+                <p class="text-xs text-slate-400 mt-1">Diteruskan ke tim teknis pusat / GovTech</p>
+            </div>
+        </section>
+
+        <!-- Arena Mini Animasi Berkelahi -->
+        <section id="fight-arena-card" class="theme-glass rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">
+                        Arena Mini: Duel Serangga Merah
+                    </h2>
+                    <span id="fight-status-label" class="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                        Mode Santai Berkelahi
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="boostFightSpeed()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 inline-flex items-center gap-1 transition-colors cursor-pointer">
+                        <i data-lucide="swords" class="w-3.5 h-3.5"></i>
+                        <span>Adu Pukulan!</span>
+                    </button>
+                    <button type="button" onclick="toggleFightArena()" title="Sembunyikan Arena" class="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="fight-arena-stage" style="--fight-speed: 1.55s;" class="fight-arena rounded-xl h-32 flex items-end justify-between px-6 sm:px-16 pb-2">
+                <!-- Petarung Kiri -->
+                <div class="fighter-unit fighter-left">
+                    <svg viewBox="0 0 100 105" class="w-20 h-24 overflow-visible drop-shadow-lg">
+                        <!-- Antena -->
+                        <path d="M36 28 Q20 10 10 18" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="10" cy="18" r="3.5" fill="#facc15"/>
+                        <path d="M64 28 Q80 10 90 18" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="90" cy="18" r="3.5" fill="#facc15"/>
+                        <!-- Badan & Hoodie -->
+                        <rect x="26" y="64" width="48" height="32" rx="14" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+                        <!-- Kepala Serangga Merah -->
+                        <ellipse cx="50" cy="46" rx="27" ry="23" fill="#ef4444"/>
+                        <ellipse cx="50" cy="43" rx="22" ry="15" fill="#f87171" opacity="0.35"/>
+                        <!-- Mata Besar -->
+                        <circle cx="38" cy="42" r="10.5" fill="#fef9c3" stroke="#7f1d1d" stroke-width="2"/>
+                        <circle cx="62" cy="42" r="10.5" fill="#fef9c3" stroke="#7f1d1d" stroke-width="2"/>
+                        <circle cx="40" cy="42" r="3.2" fill="#0f172a"/>
+                        <circle cx="60" cy="42" r="3.2" fill="#0f172a"/>
+                        <!-- Kacamata Hitam Keren -->
+                        <rect x="25" y="29" width="22" height="11" rx="3" fill="#090d16" stroke="#cbd5e1" stroke-width="1.4"/>
+                        <rect x="53" y="29" width="22" height="11" rx="3" fill="#090d16" stroke="#cbd5e1" stroke-width="1.4"/>
+                        <line x1="47" y1="33" x2="53" y2="33" stroke="#cbd5e1" stroke-width="2"/>
+                        <!-- Mulut -->
+                        <path d="M35 58 Q50 67 65 58" fill="none" stroke="#fef2f2" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Tangan Tinju -->
+                        <path d="M72 74 L92 64" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="94" cy="63" r="8" fill="#dc2626" stroke="#fecaca" stroke-width="1.5"/>
+                    </svg>
+                </div>
+
+                <!-- Percikan Benturan Pukulan -->
+                <div class="punch-spark self-center flex flex-col items-center pointer-events-none">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs tracking-wider shadow-lg border border-white">
+                        POW! 💥
+                    </span>
+                </div>
+
+                <!-- Petarung Kanan -->
+                <div class="fighter-unit fighter-right">
+                    <div class="fighter-right-inner">
+                        <svg viewBox="0 0 100 105" class="w-20 h-24 overflow-visible drop-shadow-lg">
+                            <!-- Antena -->
+                            <path d="M36 28 Q20 10 10 18" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+                            <circle cx="10" cy="18" r="3.5" fill="#facc15"/>
+                            <path d="M64 28 Q80 10 90 18" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+                            <circle cx="90" cy="18" r="3.5" fill="#facc15"/>
+                            <!-- Badan -->
+                            <rect x="26" y="64" width="48" height="32" rx="14" fill="#312e81" stroke="#4f46e5" stroke-width="2"/>
+                            <!-- Kepala Serangga Merah -->
+                            <ellipse cx="50" cy="46" rx="27" ry="23" fill="#e11d48"/>
+                            <ellipse cx="50" cy="43" rx="22" ry="15" fill="#fb7185" opacity="0.35"/>
+                            <!-- Mata Besar -->
+                            <circle cx="38" cy="42" r="10.5" fill="#fef9c3" stroke="#881337" stroke-width="2"/>
+                            <circle cx="62" cy="42" r="10.5" fill="#fef9c3" stroke="#881337" stroke-width="2"/>
+                            <circle cx="40" cy="42" r="3.2" fill="#0f172a"/>
+                            <circle cx="60" cy="42" r="3.2" fill="#0f172a"/>
+                            <!-- Alis Garang -->
+                            <line x1="28" y1="29" x2="46" y2="34" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="72" y1="29" x2="54" y2="34" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Mulut -->
+                            <path d="M35 59 Q50 53 65 59" fill="none" stroke="#fef2f2" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Tangan Tinju -->
+                            <path d="M72 74 L92 64" stroke="#4f46e5" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="94" cy="63" r="8" fill="#be123c" stroke="#fecdd3" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tombol Tampilkan Kembali Arena jika disembunyikan -->
+        <div id="fight-arena-reopen" class="hidden flex justify-end">
+            <button type="button" onclick="toggleFightArena()" class="text-xs text-slate-400 hover:text-white inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 transition-colors cursor-pointer">
+                <i data-lucide="swords" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span>Tampilkan Arena Berkelahi</span>
+            </button>
+        </div>
+
+        <!-- Main Workspace: Full Width Ticket Log Table -->
+        <main class="space-y-6">
+            <!-- Ticket Log Section -->
+            <section class="theme-glass rounded-2xl overflow-hidden flex flex-col">
+                <!-- Filter & Search Bar -->
+                <div class="p-4 sm:p-5 border-b border-white/10 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="list-filter" class="w-4 h-4 theme-text-accent"></i>
+                                <span>Log Rekapitulasi Tiket</span>
+                            </h2>
+                            <p id="ticket-count-label" class="text-xs text-slate-400 mt-0.5">Menampilkan 0 tiket</p>
+                        </div>
+
+                        <!-- Backup & Restore JSON -->
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="backupJSON()" class="px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 border border-white/10 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer" title="Simpan Cadangan Data (.json)">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Backup</span>
+                            </button>
+                            <label class="px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 border border-white/10 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer" title="Pulihkan Data dari File Cadangan (.json)">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>Restore</span>
+                                <input type="file" id="restore-json-input" accept=".json,application/json" class="hidden" onchange="restoreJSON(event)">
+                            </label>
+                            <button onclick="openClearAllModal()" class="px-2.5 py-1.5 text-xs font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer" title="Hapus Semua Tiket">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Reset</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search + Channel + Status Pills -->
+                    <div class="flex flex-col lg:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-input" oninput="renderTickets()"
+                                placeholder="Cari no. tiket, original ID, pemohon, instansi, atau kendala..."
+                                class="w-full pl-9 pr-4 py-2 bg-slate-950/75 border border-white/10 rounded-xl text-sm text-slate-100 placeholder-slate-500 theme-focus">
+                        </div>
+
+                        <select id="filter-channel" onchange="renderTickets()"
+                            class="px-3.5 py-2 bg-slate-950/75 border border-white/10 rounded-xl text-sm text-slate-200 theme-focus cursor-pointer">
+                            <option value="ALL">Semua Channel / Sistem</option>
+                            <option value="Katalog Elektronik v6">Katalog Elektronik v6</option>
+                            <option value="LPSE / SPSE">LPSE / SPSE</option>
+                            <option value="SiRUP">SiRUP</option>
+                            <option value="Akun INAPROC / SSO">Akun INAPROC / SSO</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+
+                    <!-- Status Filter Pills -->
+                    <div id="status-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                        <button data-status="ALL" onclick="setStatusFilter('ALL')" class="status-pill px-3 py-1 rounded-lg text-xs font-semibold theme-btn-soft border cursor-pointer shrink-0">
+                            Semua
+                        </button>
+                        <button data-status="Baru" onclick="setStatusFilter('Baru')" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-white/5 cursor-pointer shrink-0">
+                            Baru
+                        </button>
+                        <button data-status="Dalam Proses" onclick="setStatusFilter('Dalam Proses')" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-white/5 cursor-pointer shrink-0">
+                            Dalam Proses
+                        </button>
+                        <button data-status="Escalated LKPP" onclick="setStatusFilter('Escalated LKPP')" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-white/5 cursor-pointer shrink-0">
+                            Escalated LKPP
+                        </button>
+                        <button data-status="Selesai" onclick="setStatusFilter('Selesai')" class="status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-white/5 cursor-pointer shrink-0">
+                            Selesai
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/10 bg-slate-950/50 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-4">Tiket / ID</th>
+                                <th class="py-3 px-4">Pelapor &amp; Instansi</th>
+                                <th class="py-3 px-4">Sistem &amp; Kendala</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticket-table-body" class="divide-y divide-white/5 text-sm">
+                            <!-- Rows rendered dynamically via JS -->
+                        </tbody>
+                    </table>
+
+                    <!-- Empty State -->
+                    <div id="empty-state" class="hidden py-16 px-6 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-800/80 border border-white/10 flex items-center justify-center mx-auto mb-3 text-slate-400">
+                            <i data-lucide="inbox" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-sm font-semibold text-white">Belum ada laporan tiket</h3>
+                        <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                            Klik tombol <span class="theme-text-accent font-medium">+ Catat Tiket</span> untuk mulai mencatat laporan kendala LPSE / INAPROC.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS                                                                -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Modal Catat / Edit Tiket -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/90">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 theme-icon-box border rounded-xl">
+                        <i data-lucide="ticket-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="ticket-modal-title" class="text-base font-bold text-white">Catat Laporan Tiket Baru</h3>
+                        <p class="text-xs text-slate-400">Lengkapi informasi tiket helpdesk pengadaan</p>
+                    </div>
+                </div>
+                <button onclick="closeTicketModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="ticket-form" onsubmit="handleTicketSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="ticket-edit-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Nomor Tiket Zendesk <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="f-ticket-no" required placeholder="Contoh: #373769"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Original ID (Opsional)
+                        </label>
+                        <input type="text" id="f-original-id" placeholder="Contoh: 908345"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Kategori Pelapor <span class="text-rose-400">*</span>
+                        </label>
+                        <select id="f-requester-type" required
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white theme-focus cursor-pointer">
+                            <option value="Penyedia (Pelaku Usaha / CV / PT)">Penyedia (Pelaku Usaha / CV / PT)</option>
+                            <option value="PPK / Pejabat Pengadaan">PPK / Pejabat Pengadaan</option>
+                            <option value="Pokja Pemilihan / UKPBJ">Pokja Pemilihan / UKPBJ</option>
+                            <option value="PA / KPA / Bendahara">PA / KPA / Bendahara</option>
+                            <option value="Admin OPD / Instansi">Admin OPD / Instansi</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Channel / Sistem <span class="text-rose-400">*</span>
+                        </label>
+                        <select id="f-channel" required
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white theme-focus cursor-pointer">
+                            <option value="Katalog Elektronik v6">Katalog Elektronik v6</option>
+                            <option value="LPSE / SPSE">LPSE / SPSE</option>
+                            <option value="SiRUP">SiRUP</option>
+                            <option value="Akun INAPROC / SSO">Akun INAPROC / SSO</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Nama Pemohon / Username Akun <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="f-requester" required placeholder="Contoh: Aptsalwa15"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Nama Perusahaan / OPD
+                        </label>
+                        <input type="text" id="f-org" placeholder="Contoh: CV Karya Bersama / Dinas PUPR"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Ringkasan Kendala / Subjek Tiket <span class="text-rose-400">*</span>
+                    </label>
+                    <input type="text" id="f-issue" required placeholder="Contoh: Pesanan tidak bisa dibayarkan karena anggaran dipotong saat perubahan"
+                        class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Prioritas</label>
+                        <select id="f-priority"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white theme-focus cursor-pointer">
+                            <option value="Normal">Normal</option>
+                            <option value="Tinggi">Tinggi</option>
+                            <option value="Mendesak">Mendesak</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Status Penanganan</label>
+                        <select id="f-status"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white theme-focus cursor-pointer">
+                            <option value="Baru">Baru</option>
+                            <option value="Dalam Proses">Dalam Proses</option>
+                            <option value="Escalated LKPP">Escalated LKPP</option>
+                            <option value="Selesai">Selesai</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Catatan Tindakan / Detail Eskalasi
+                    </label>
+                    <textarea id="f-notes" rows="3" placeholder="Catatan tindak lanjut, lampiran PDF yang dicek, atau balasan dari tim LKPP..."
+                        class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10">
+                    <button type="button" onclick="closeTicketModal()"
+                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="theme-btn-primary px-5 py-2 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer">
+                        Simpan Tiket
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal Pengaturan Nama & Tanda Tangan Petugas -->
+    <div id="officer-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 theme-icon-box border rounded-xl">
+                        <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Pengaturan Nama &amp; Tanda Tangan</h3>
+                        <p class="text-xs text-slate-400">Ditampilkan otomatis pada bagian tanda tangan dokumen cetak / PDF</p>
+                    </div>
+                </div>
+                <button onclick="closeOfficerModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleOfficerSubmit(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Nama Lengkap Petugas <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="off-name" required placeholder="Contoh: Ahmad Fauzi, S.Kom"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            NIP / ID Petugas (Opsional)
+                        </label>
+                        <input type="text" id="off-nip" placeholder="Contoh: NIP. 19950101 202203 1 001"
+                            class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Jabatan / Unit Kerja
+                    </label>
+                    <input type="text" id="off-role" placeholder="Admin / Helpdesk LPSE & INAPROC"
+                        class="w-full px-3.5 py-2 bg-slate-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 theme-focus">
+                </div>
+
+                <!-- Pilihan Mode TTD -->
+                <div class="space-y-3 pt-1">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-semibold text-slate-300">Tanda Tangan (TTD)</label>
+                        <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-white/10">
+                            <button type="button" id="tab-draw-ttd" onclick="switchSignTab('draw')"
+                                class="px-2.5 py-1 rounded-lg text-xs font-semibold theme-btn-soft cursor-pointer">
+                                Coret Langsung
+                            </button>
+                            <button type="button" id="tab-upload-ttd" onclick="switchSignTab('upload')"
+                                class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white cursor-pointer">
+                                Unggah Gambar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Coret TTD -->
+                    <div id="panel-draw-ttd" class="space-y-2">
+                        <div class="bg-white rounded-xl border border-white/15 overflow-hidden relative">
+                            <canvas id="ttd-canvas" width="500" height="140" class="w-full h-32 touch-none block cursor-crosshair"></canvas>
+                            <span class="pointer-events-none absolute top-2 left-3 text-[10px] font-medium text-slate-400">
+                                Tanda tangani di area putih ini (mouse / layar sentuh)
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" onclick="clearTtdCanvas()" class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                                <span>Bersihkan Kanvas</span>
+                            </button>
+                            <button type="button" onclick="applyDrawnTtd()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 theme-text-accent border border-white/10 rounded-lg inline-flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                <span>Gunakan Coretan Ini</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Unggah TTD -->
+                    <div id="panel-upload-ttd" class="hidden space-y-2">
+                        <label class="flex flex-col items-center justify-center px-4 py-5 bg-slate-950/70 border border-dashed border-white/15 hover:border-emerald-400/50 rounded-xl cursor-pointer transition-colors">
+                            <i data-lucide="image-up" class="w-6 h-6 theme-text-accent mb-1.5"></i>
+                            <span class="text-xs font-medium text-slate-200">Klik untuk pilih file gambar TTD (PNG / JPG)</span>
+                            <span class="text-[11px] text-slate-500 mt-0.5">Latar putih akan otomatis menyatu saat dicetak</span>
+                            <input type="file" id="ttd-file-input" accept="image/*" class="hidden" onchange="handleTtdUpload(event)">
+                        </label>
+                    </div>
+
+                    <!-- Pratinjau TTD Aktif & Ukuran -->
+                    <div class="bg-slate-950/80 border border-white/10 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div id="ttd-active-preview-box" class="w-28 h-16 bg-white rounded-lg border border-slate-300 flex items-center justify-center p-1.5 overflow-hidden shrink-0">
+                                <span id="ttd-empty-label" class="text-[10px] text-slate-400 text-center">Belum ada TTD</span>
+                                <img id="ttd-active-preview-img" src="" alt="Pratinjau TTD" class="hidden max-h-full max-w-full object-contain">
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-xs font-semibold text-slate-200">Pratinjau TTD Terpasang</p>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-[11px] text-slate-400">Ukuran:</label>
+                                    <input type="range" id="ttd-scale-range" min="36" max="86" value="54" oninput="updateTtdScaleLabel()" class="w-24 accent-emerald-500 cursor-pointer">
+                                    <span id="ttd-scale-val" class="text-[11px] font-mono text-slate-300">54px</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="removeOfficerTtd()" class="px-2.5 py-1.5 text-xs font-medium text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg self-start sm:self-center cursor-pointer">
+                            Hapus TTD
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10">
+                    <button type="button" onclick="closeOfficerModal()"
+                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="theme-btn-primary px-5 py-2 text-white text-sm font-semibold rounded-xl cursor-pointer">
+                        Simpan Identitas &amp; TTD
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Modal Ganti / Reset Logo Instansi -->
+    <div id="logo-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                <h3 class="text-sm font-bold text-white">Pengaturan Lambang Instansi</h3>
+                <button onclick="closeLogoModal()" class="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-center">
+                <div class="w-24 h-24 mx-auto rounded-2xl bg-white p-2 flex items-center justify-center border border-white/20">
+                    <img id="modal-logo-preview" src="" alt="Preview Logo" class="w-full h-full object-contain">
+                </div>
+                <p class="text-xs text-slate-400">
+                    Saat ini menggunakan <span class="text-slate-200 font-medium">Lambang Kabupaten Barito Kuala (SELIDAH)</span>. Anda bisa mengunggah berkas gambar kustom atau mengembalikannya ke bawaan.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2 justify-center pt-1">
+                    <label class="px-4 py-2 theme-btn-primary text-white text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center justify-center gap-1.5">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Unggah Logo Baru</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)">
+                    </label>
+                    <button type="button" onclick="resetDefaultLogo()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Pakai Lambang Batola</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Modal Confirm Delete / Clear / Archive -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-sm shadow-2xl p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 id="confirm-title" class="text-base font-bold text-white">Hapus Tiket Ini?</h3>
+                <p id="confirm-desc" class="text-xs text-slate-400 mt-1">Tindakan ini tidak dapat dibatalkan.</p>
+            </div>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-xl cursor-pointer">Batal</button>
+                <button id="confirm-action-btn" class="flex-1 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-xl cursor-pointer">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4B. Modal Arsip Tiket -->
+    <div id="archive-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/95">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 theme-icon-box border rounded-xl">
+                        <i data-lucide="archive" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Arsip Laporan Tiket</h3>
+                        <p id="archive-subtitle" class="text-xs text-slate-400">0 tiket tersimpan di arsip</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="restoreAllArchived()" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-xs font-medium rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 theme-text-accent"></i>
+                        <span>Pulihkan Semua</span>
+                    </button>
+                    <button onclick="openClearArchiveModal()" class="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-medium rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Hapus Arsip</span>
+                    </button>
+                    <button onclick="closeArchiveModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 max-h-[72vh] overflow-y-auto">
+                <div id="archive-empty" class="hidden py-12 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-3">
+                        <i data-lucide="folder-open" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-medium text-white">Belum Ada Tiket yang Diarsipkan</p>
+                    <p class="text-xs text-slate-400 mt-1">Gunakan tombol <span class="text-amber-400 font-medium">Arsipkan Semua</span> untuk memindahkan tiket aktif ke arsip.</p>
+                </div>
+
+                <div id="archive-list" class="space-y-2.5">
+                    <!-- Archived items rendered via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Modal Pratinjau Cetak (Print Preview A4 Landscape) -->
+    <div id="print-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+        <!-- Toolbar Pratinjau -->
+        <div id="print-toolbar" class="sticky top-0 z-20 bg-slate-900/95 border-b border-white/10 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="p-2 theme-icon-box border rounded-xl">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white">Pratinjau Dokumen Cetak (A4 Landscape)</h3>
+                    <p class="text-[11px] text-slate-400">Tampilan bersih siap cetak ke printer atau unduh PDF</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openOfficerModal()" class="px-3 py-2 bg-white/5 hover:bg-white/10 theme-text-accent border border-white/15 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                    <span>Edit Nama &amp; TTD</span>
+                </button>
+                <button type="button" onclick="closePrintPreview()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <span>Tutup Pratinjau</span>
+                </button>
+                <button type="button" onclick="window.print()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white border border-white/10 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span>Cetak Printer</span>
+                </button>
+                <button type="button" id="btn-download-pdf" onclick="downloadPDFDirect()" class="theme-btn-primary px-4 py-2 text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                    <span>Simpan / Unduh PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Lembar A4 Landscape -->
+        <div id="print-preview-wrapper" class="py-8 px-4 flex justify-center overflow-x-auto">
+            <div id="print-preview-sheet">
+                <!-- Kop Dokumen -->
+                <div class="flex items-start justify-between gap-4 pb-4 border-b-2 border-slate-900">
+                    <div class="flex items-center gap-4">
+                        <img id="print-logo-img" src="" alt="Lambang Kabupaten Barito Kuala" class="w-16 h-16 object-contain shrink-0">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-600">
+                                PEMERINTAH KABUPATEN BARITO KUALA
+                            </p>
+                            <h2 class="text-xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+                                LAPORAN PUSBAN HELPDESK BATOLA
+                            </h2>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Pusat Bantuan Layanan Pengadaan Secara Elektronik (LPSE) &amp; INAPROC — Rekapitulasi Laporan Tiket
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="text-right shrink-0">
+                        <span class="inline-block px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border border-slate-400 rounded text-slate-700 bg-slate-50">
+                            DOKUMEN REKAPITULASI
+                        </span>
+                        <p id="print-meta-date" class="text-[11px] text-slate-600 mt-1.5 font-medium"></p>
+                        <p id="print-meta-filter" class="text-[10px] text-slate-500 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Statistik Cetak -->
+                <div class="grid grid-cols-3 gap-3 my-4">
+                    <div class="border border-slate-300 rounded-lg p-3 bg-slate-50/60">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">TOTAL TIKET TERCATAT</p>
+                        <p id="print-kpi-total" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+                    </div>
+                    <div class="border border-slate-300 rounded-lg p-3 bg-slate-50/60">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">BARU / DALAM PROSES</p>
+                        <p id="print-kpi-active" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+                    </div>
+                    <div class="border border-slate-300 rounded-lg p-3 bg-slate-50/60">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">ESCALATED (LKPP / GOVTECH)</p>
+                        <p id="print-kpi-escalated" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <!-- Tabel Data Cetak -->
+                <table class="w-full border-collapse text-left text-[11px] mt-3">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-800 border border-slate-400">
+                            <th class="py-2 px-2.5 border border-slate-300 w-9 text-center font-bold">NO</th>
+                            <th class="py-2 px-2.5 border border-slate-300 w-28 font-bold">NO. TIKET / ID</th>
+                            <th class="py-2 px-2.5 border border-slate-300 w-24 font-bold">TANGGAL</th>
+                            <th class="py-2 px-2.5 border border-slate-300 w-40 font-bold">PELAPOR / INSTANSI</th>
+                            <th class="py-2 px-2.5 border border-slate-300 w-32 font-bold">SISTEM</th>
+                            <th class="py-2 px-2.5 border border-slate-300 font-bold">RINGKASAN KENDALA</th>
+                            <th class="py-2 px-2.5 border border-slate-300 w-24 text-center font-bold">STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="print-table-body">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+
+                <!-- Blok Tanda Tangan Petugas -->
+                <div class="mt-8 flex justify-end">
+                    <div onclick="openOfficerModal()" title="Klik untuk mengubah Nama & TTD Petugas"
+                        class="w-72 text-center text-xs text-slate-800 cursor-pointer group rounded-lg p-2 hover:bg-slate-50 transition-colors">
+                        <p id="print-sign-place-date" class="text-slate-700"></p>
+                        <p id="print-sign-header" class="font-semibold text-slate-900 mt-0.5">Petugas Pusban Helpdesk Batola,</p>
+
+                        <!-- Area Tanda Tangan -->
+                        <div class="h-20 flex items-center justify-center my-1">
+                            <img id="print-sign-img" src="" alt="Tanda Tangan Petugas"
+                                style="height: 54px; mix-blend-mode: multiply;"
+                                class="hidden max-w-[210px] object-contain pointer-events-none select-none">
+                            <span id="print-sign-placeholder" class="text-[11px] italic text-slate-400 group-hover:text-slate-600">
+                                (Klik di sini untuk isi / unggah TTD)
+                            </span>
+                        </div>
+
+                        <div class="border-b border-slate-800 pb-0.5 font-bold text-slate-900">
+                            <span id="print-sign-name">......................................................</span>
+                        </div>
+                        <p id="print-sign-nip" class="text-[10px] text-slate-600 mt-0.5 hidden"></p>
+                        <p id="print-sign-role" class="text-[11px] text-slate-600 mt-0.5">Admin / Helpdesk LPSE &amp; INAPROC</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // Storage Keys
+        const STORAGE_TICKETS = 'helpdesk_pengadaan_tickets_v1';
+        const STORAGE_ARCHIVED = 'helpdesk_pengadaan_archived_v1';
+        const STORAGE_OFFICER = 'helpdesk_pengadaan_officer_v1';
+        const STORAGE_LOGO = 'helpdesk_pengadaan_logo_v1';
+        const STORAGE_THEME = 'helpdesk_pengadaan_theme_v1';
+
+        // Palet Tema Warna Dinamis
+        const COLOR_THEMES = {
+            emerald: {
+                accent400: '#34d399',
+                accent500: '#10b981',
+                accent600: '#059669',
+                accentRgb: '16, 185, 129',
+                accentSoftRgb: '52, 211, 153',
+                aurora1: 'rgba(16, 185, 129, 0.24)',
+                aurora2: 'rgba(20, 184, 166, 0.17)',
+                aurora3: 'rgba(56, 189, 248, 0.11)'
+            },
+            ocean: {
+                accent400: '#38bdf8',
+                accent500: '#0ea5e9',
+                accent600: '#0284c7',
+                accentRgb: '14, 165, 233',
+                accentSoftRgb: '56, 189, 248',
+                aurora1: 'rgba(14, 165, 233, 0.25)',
+                aurora2: 'rgba(59, 130, 246, 0.18)',
+                aurora3: 'rgba(45, 212, 191, 0.12)'
+            },
+            nebula: {
+                accent400: '#a78bfa',
+                accent500: '#8b5cf6',
+                accent600: '#7c3aed',
+                accentRgb: '139, 92, 246',
+                accentSoftRgb: '167, 139, 250',
+                aurora1: 'rgba(139, 92, 246, 0.25)',
+                aurora2: 'rgba(217, 70, 239, 0.16)',
+                aurora3: 'rgba(56, 189, 248, 0.12)'
+            },
+            amber: {
+                accent400: '#fbbf24',
+                accent500: '#f59e0b',
+                accent600: '#d97706',
+                accentRgb: '245, 158, 11',
+                accentSoftRgb: '251, 191, 36',
+                aurora1: 'rgba(245, 158, 11, 0.23)',
+                aurora2: 'rgba(249, 115, 22, 0.17)',
+                aurora3: 'rgba(16, 185, 129, 0.10)'
+            },
+            rose: {
+                accent400: '#fb7185',
+                accent500: '#f43f5e',
+                accent600: '#e11d48',
+                accentRgb: '244, 63, 94',
+                accentSoftRgb: '251, 113, 133',
+                aurora1: 'rgba(244, 63, 94, 0.23)',
+                aurora2: 'rgba(236, 72, 153, 0.16)',
+                aurora3: 'rgba(139, 92, 246, 0.11)'
+            }
+        };
+        const THEME_ORDER = Object.keys(COLOR_THEMES);
+        let autoThemeTimer = null;
+        let autoThemeIndex = 0;
+
+        // Vektor Lambang Kabupaten Barito Kuala (SELIDAH) sebagai Data URL
+        const BATOLA_CREST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260">
+            <polygon points="120,6 232,88 190,248 50,248 8,88" fill="#1e1b6e"/>
+            <polygon points="120,16 222,91 183,240 57,240 18,91" fill="#facc15"/>
+            <polygon points="120,25 213,94 177,232 63,232 27,94" fill="#ffffff"/>
+            <path d="M58,185 C42,142 56,92 92,58 C78,94 74,138 82,185 Z" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+            <path d="M72,185 C64,140 76,94 102,64 C90,98 88,140 92,185 Z" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="64" cy="148" rx="5" ry="10" transform="rotate(-18 64 148)" fill="#16a34a"/>
+            <ellipse cx="76" cy="120" rx="5" ry="10" transform="rotate(-14 76 120)" fill="#16a34a"/>
+            <ellipse cx="89" cy="94" rx="5" ry="10" transform="rotate(-10 89 94)" fill="#16a34a"/>
+            <circle cx="84" cy="134" r="4.5" fill="#dc2626"/>
+            <circle cx="96" cy="108" r="4.5" fill="#dc2626"/>
+            <circle cx="72" cy="162" r="4.5" fill="#dc2626"/>
+            <path d="M120,64 L156,88 L146,174 L120,192 L94,174 L84,88 Z" fill="#18181b"/>
+            <path d="M122,82 C131,106 131,132 124,152 L114,152 C110,128 112,102 122,82 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+            <path d="M114,152 L126,152 L131,176 C122,182 111,180 105,173 Z" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+            <path d="M142,186 C168,154 172,102 146,56 C144,98 136,142 128,182 Z" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="154" cy="78" rx="5" ry="11" transform="rotate(28 154 78)" fill="#facc15" stroke="#1e293b" stroke-width="1.8"/>
+            <ellipse cx="160" cy="102" rx="5" ry="11" transform="rotate(20 160 102)" fill="#facc15" stroke="#1e293b" stroke-width="1.8"/>
+            <ellipse cx="161" cy="126" rx="5" ry="11" transform="rotate(10 161 126)" fill="#facc15" stroke="#1e293b" stroke-width="1.8"/>
+            <ellipse cx="156" cy="149" rx="5" ry="11" transform="rotate(-2 156 149)" fill="#facc15" stroke="#1e293b" stroke-width="1.8"/>
+            <ellipse cx="147" cy="169" rx="5" ry="10" transform="rotate(-14 147 169)" fill="#facc15" stroke="#1e293b" stroke-width="1.8"/>
+            <path d="M46,184 L74,192 L74,212 L48,205 L56,195 Z" fill="#b91c1c" stroke="#1e1b6e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M194,184 L166,192 L166,212 L192,205 L184,195 Z" fill="#b91c1c" stroke="#1e1b6e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M68,186 Q120,174 172,186 L172,216 Q120,204 68,216 Z" fill="#dc2626" stroke="#1e1b6e" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="120" y="205" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="22" letter-spacing="1.5">SELIDAH</text>
+        </svg>`;
+        const DEFAULT_LOGO_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(BATOLA_CREST_SVG);
+
+        // Application State
+        let tickets = [];
+        let archivedTickets = [];
+        let currentStatusFilter = 'ALL';
+        let officerProfile = {
+            name: '',
+            nip: '',
+            role: 'Admin / Helpdesk LPSE & INAPROC',
+            signatureDataUrl: '',
+            signatureHeight: 54
+        };
+
+        // Drawing canvas state
+        let isDrawingTtd = false;
+        let lastTtdPoint = null;
+        let pendingTtdDataUrl = '';
+        let fightSpeedLevel = 0;
+
+        // =====================================================================
+        // INITIALIZATION
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadFromStorage();
+            applyLogoToUI();
+            applyOfficerToUI();
+            setupTtdCanvas();
+            renderAll();
+            lucide.createIcons();
+        });
+
+        function initTheme() {
+            const saved = localStorage.getItem(STORAGE_THEME) || 'emerald';
+            setColorTheme(COLOR_THEMES[saved] ? saved : 'emerald', false);
+        }
+
+        function setColorTheme(themeKey, notify = false) {
+            const palette = COLOR_THEMES[themeKey] || COLOR_THEMES.emerald;
+            const root = document.documentElement;
+            root.style.setProperty('--accent-400', palette.accent400);
+            root.style.setProperty('--accent-500', palette.accent500);
+            root.style.setProperty('--accent-600', palette.accent600);
+            root.style.setProperty('--accent-rgb', palette.accentRgb);
+            root.style.setProperty('--accent-soft-rgb', palette.accentSoftRgb);
+            root.style.setProperty('--aurora-1', palette.aurora1);
+            root.style.setProperty('--aurora-2', palette.aurora2);
+            root.style.setProperty('--aurora-3', palette.aurora3);
+
+            localStorage.setItem(STORAGE_THEME, themeKey);
+            autoThemeIndex = Math.max(0, THEME_ORDER.indexOf(themeKey));
+
+            document.querySelectorAll('.theme-swatch').forEach(btn => {
+                const isSelected = btn.getAttribute('data-theme-btn') === themeKey;
+                btn.classList.toggle('ring-2', isSelected);
+                btn.classList.toggle('ring-white/85', isSelected);
+                btn.classList.toggle('scale-110', isSelected);
+                btn.classList.toggle('opacity-100', isSelected);
+                btn.classList.toggle('opacity-75', !isSelected);
+            });
+
+            if (notify) {
+                const labels = {
+                    emerald: 'Zamrud Batola',
+                    ocean: 'Samudra Govtech',
+                    nebula: 'Nebula Digital',
+                    amber: 'Senja Emas',
+                    rose: 'Mawar Koral'
+                };
+                showToast(`Tema warna: ${labels[themeKey] || themeKey}`, 'info');
+            }
+        }
+
+        function toggleAutoTheme() {
+            const btn = document.getElementById('auto-theme-btn');
+            if (autoThemeTimer) {
+                clearInterval(autoThemeTimer);
+                autoThemeTimer = null;
+                if (btn) {
+                    btn.classList.remove('theme-btn-soft');
+                    btn.classList.add('bg-white/5', 'text-slate-300');
+                }
+                showToast('Mode warna otomatis dinonaktifkan.', 'info');
+                return;
+            }
+
+            if (btn) {
+                btn.classList.remove('bg-white/5', 'text-slate-300');
+                btn.classList.add('theme-btn-soft');
+            }
+            showToast('Mode warna hidup otomatis aktif (berganti tiap 7 detik).', 'success');
+
+            autoThemeTimer = setInterval(() => {
+                autoThemeIndex = (autoThemeIndex + 1) % THEME_ORDER.length;
+                setColorTheme(THEME_ORDER[autoThemeIndex], false);
+            }, 7000);
+        }
+
+        function loadFromStorage() {
+            try {
+                const savedTickets = localStorage.getItem(STORAGE_TICKETS);
+                tickets = savedTickets ? JSON.parse(savedTickets) : [];
+
+                const savedArchived = localStorage.getItem(STORAGE_ARCHIVED);
+                archivedTickets = savedArchived ? JSON.parse(savedArchived) : [];
+
+                const savedOfficer = localStorage.getItem(STORAGE_OFFICER);
+                if (savedOfficer) {
+                    officerProfile = { ...officerProfile, ...JSON.parse(savedOfficer) };
+                }
+            } catch (err) {
+                tickets = [];
+                archivedTickets = [];
+                showToast('Gagal memuat data lokal browser.', 'error');
+            }
+        }
+
+        function saveTicketsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_TICKETS, JSON.stringify(tickets));
+            } catch (err) {
+                showToast('Gagal menyimpan data tiket ke browser.', 'error');
+            }
+        }
+
+        function saveArchivedToStorage() {
+            try {
+                localStorage.setItem(STORAGE_ARCHIVED, JSON.stringify(archivedTickets));
+            } catch (err) {
+                showToast('Gagal menyimpan arsip tiket ke browser.', 'error');
+            }
+        }
+
+        function saveOfficerToStorage() {
+            try {
+                localStorage.setItem(STORAGE_OFFICER, JSON.stringify(officerProfile));
+            } catch (err) {
+                showToast('Gagal menyimpan pengaturan petugas.', 'error');
+            }
+        }
+
+        // =====================================================================
+        // LOGO MANAGEMENT (KABUPATEN BARITO KUALA - SELIDAH)
+        // =====================================================================
+        function getActiveLogoUrl() {
+            try {
+                return localStorage.getItem(STORAGE_LOGO) || DEFAULT_LOGO_DATA_URL;
+            } catch (_) {
+                return DEFAULT_LOGO_DATA_URL;
+            }
+        }
+
+        function applyLogoToUI() {
+            const url = getActiveLogoUrl();
+            const appLogo = document.getElementById('app-logo-img');
+            const printLogo = document.getElementById('print-logo-img');
+            const modalLogo = document.getElementById('modal-logo-preview');
+
+            if (appLogo) appLogo.src = url;
+            if (printLogo) printLogo.src = url;
+            if (modalLogo) modalLogo.src = url;
+        }
+
+        function openLogoModal() {
+            applyLogoToUI();
+            document.getElementById('logo-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeLogoModal() {
+            document.getElementById('logo-modal').classList.add('hidden');
+        }
+
+        function handleCustomLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Pilih berkas gambar (PNG / JPG).', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    localStorage.setItem(STORAGE_LOGO, e.target.result);
+                    applyLogoToUI();
+                    showToast('Logo instansi berhasil diperbarui.', 'success');
+                } catch (_) {
+                    showToast('Ukuran gambar terlalu besar untuk disimpan.', 'error');
+                }
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function resetDefaultLogo() {
+            localStorage.removeItem(STORAGE_LOGO);
+            applyLogoToUI();
+            showToast('Dikembalikan ke Lambang Kabupaten Barito Kuala.', 'success');
+        }
+
+        // =====================================================================
+        // ARENA ANIMASI BERKELAHI
+        // =====================================================================
+        function toggleFightArena() {
+            const card = document.getElementById('fight-arena-card');
+            const reopen = document.getElementById('fight-arena-reopen');
+            if (!card || !reopen) return;
+
+            const isHidden = card.classList.contains('hidden');
+            card.classList.toggle('hidden', !isHidden);
+            reopen.classList.toggle('hidden', isHidden);
+            lucide.createIcons();
+        }
+
+        function boostFightSpeed() {
+            const stage = document.getElementById('fight-arena-stage');
+            const label = document.getElementById('fight-status-label');
+            if (!stage) return;
+
+            const speeds = [
+                { dur: '1.55s', text: 'Mode Santai Berkelahi' },
+                { dur: '0.85s', text: 'Duel Memanas! 🔥' },
+                { dur: '0.45s', text: 'Adu Pukulan Turbo! ⚡' }
+            ];
+            fightSpeedLevel = (fightSpeedLevel + 1) % speeds.length;
+            stage.style.setProperty('--fight-speed', speeds[fightSpeedLevel].dur);
+            if (label) label.textContent = speeds[fightSpeedLevel].text;
+            showToast(speeds[fightSpeedLevel].text, 'info');
+        }
+
+        // =====================================================================
+        // ARSIP DATA TIKET
+        // =====================================================================
+        function updateArchiveBadge() {
+            const badge = document.getElementById('archive-count-badge');
+            const sub = document.getElementById('archive-subtitle');
+            const count = archivedTickets.length;
+            if (badge) badge.textContent = count;
+            if (sub) sub.textContent = `${count} tiket tersimpan di arsip`;
+        }
+
+        function openArchiveAllModal() {
+            if (!tickets || tickets.length === 0) {
+                showToast('Tidak ada tiket aktif untuk diarsipkan.', 'info');
+                return;
+            }
+            document.getElementById('confirm-title').textContent = `Arsipkan Semua (${tickets.length} Tiket)?`;
+            document.getElementById('confirm-desc').textContent = 'Seluruh tiket aktif akan dipindahkan ke menu Arsip dan dapat dipulihkan kapan saja.';
+            const btn = document.getElementById('confirm-action-btn');
+            btn.className = 'flex-1 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium rounded-xl cursor-pointer';
+            btn.textContent = 'Ya, Arsipkan';
+            btn.onclick = () => {
+                btn.className = 'flex-1 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-xl cursor-pointer';
+                btn.textContent = 'Ya, Hapus';
+                const stamped = tickets.map(t => ({
+                    ...t,
+                    archivedAt: new Date().toISOString()
+                }));
+                archivedTickets = [...stamped, ...archivedTickets];
+                tickets = [];
+                saveTicketsToStorage();
+                saveArchivedToStorage();
+                renderAll();
+                closeConfirmModal();
+                showToast(`${stamped.length} tiket berhasil dipindahkan ke Arsip.`, 'success');
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function openArchiveModal() {
+            renderArchivedTickets();
+            document.getElementById('archive-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeArchiveModal() {
+            document.getElementById('archive-modal').classList.add('hidden');
+        }
+
+        function renderArchivedTickets() {
+            updateArchiveBadge();
+            const listEl = document.getElementById('archive-list');
+            const emptyEl = document.getElementById('archive-empty');
+            if (!listEl || !emptyEl) return;
+
+            if (!archivedTickets || archivedTickets.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = archivedTickets.map(t => `
+                <div class="bg-slate-950/80 border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-sm text-white">${escapeHTML(t.ticketNo)}</span>
+                            ${t.originalId ? `<span class="text-[11px] font-mono text-slate-400">ID: ${escapeHTML(t.originalId)}</span>` : ''}
+                            <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-white/5 text-slate-300 border border-white/10">${escapeHTML(t.channel)}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">${escapeHTML(t.status)}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 font-medium">${escapeHTML(t.issue)}</p>
+                        <p class="text-[11px] text-slate-400">
+                            Pelapor: <span class="text-slate-300">${escapeHTML(t.requester)}</span>${t.org ? ` (${escapeHTML(t.org)})` : ''} • Diarsipkan: ${formatDate(t.archivedAt || t.createdAt)}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="restoreSingleArchived('${t.id}')" class="theme-btn-soft border px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Pulihkan</span>
+                        </button>
+                        <button onclick="deleteSingleArchived('${t.id}')" title="Hapus Permanen" class="p-1.5 bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 rounded-lg transition-colors cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function restoreSingleArchived(id) {
+            const idx = archivedTickets.findIndex(t => t.id === id);
+            if (idx === -1) return;
+            const [item] = archivedTickets.splice(idx, 1);
+            delete item.archivedAt;
+            tickets.unshift(item);
+            saveTicketsToStorage();
+            saveArchivedToStorage();
+            renderArchivedTickets();
+            renderAll();
+            showToast(`Tiket ${item.ticketNo} dipulihkan ke daftar aktif.`, 'success');
+        }
+
+        function restoreAllArchived() {
+            if (archivedTickets.length === 0) return;
+            const restored = archivedTickets.map(t => {
+                const copy = { ...t };
+                delete copy.archivedAt;
+                return copy;
+            });
+            tickets = [...restored, ...tickets];
+            archivedTickets = [];
+            saveTicketsToStorage();
+            saveArchivedToStorage();
+            renderArchivedTickets();
+            renderAll();
+            showToast(`${restored.length} tiket dipulihkan ke daftar aktif.`, 'success');
+        }
+
+        function deleteSingleArchived(id) {
+            archivedTickets = archivedTickets.filter(t => t.id !== id);
+            saveArchivedToStorage();
+            renderArchivedTickets();
+            updateArchiveBadge();
+            showToast('Tiket dihapus permanen dari arsip.', 'info');
+        }
+
+        function openClearArchiveModal() {
+            if (archivedTickets.length === 0) return;
+            closeArchiveModal();
+            document.getElementById('confirm-title').textContent = 'Hapus Permanen Semua Arsip?';
+            document.getElementById('confirm-desc').textContent = `Sebanyak ${archivedTickets.length} tiket di arsip akan dihapus selamanya.`;
+            const btn = document.getElementById('confirm-action-btn');
+            btn.className = 'flex-1 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-xl cursor-pointer';
+            btn.textContent = 'Ya, Hapus';
+            btn.onclick = () => {
+                archivedTickets = [];
+                saveArchivedToStorage();
+                renderAll();
+                closeConfirmModal();
+                showToast('Semua arsip tiket telah dihapus permanen.', 'info');
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // RENDERING KPI & TICKET TABLE
+        // =====================================================================
+        function renderAll() {
+            updateKPIs();
+            updateArchiveBadge();
+            renderTickets();
+            applyOfficerToUI();
+        }
+
+        function updateKPIs() {
+            const total = tickets.length;
+            const active = tickets.filter(t => t.status === 'Baru' || t.status === 'Dalam Proses').length;
+            const escalated = tickets.filter(t => t.status === 'Escalated LKPP').length;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-active').textContent = active;
+            document.getElementById('kpi-escalated').textContent = escalated;
+        }
+
+        function filterByStatusCard(mode) {
+            if (mode === 'ACTIVE') {
+                setStatusFilter('Dalam Proses');
+            } else {
+                setStatusFilter(mode);
+            }
+        }
+
+        function setStatusFilter(status) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.status-pill').forEach(btn => {
+                const active = btn.getAttribute('data-status') === status;
+                if (active) {
+                    btn.className = 'status-pill px-3 py-1 rounded-lg text-xs font-semibold theme-btn-soft border cursor-pointer shrink-0';
+                } else {
+                    btn.className = 'status-pill px-3 py-1 rounded-lg text-xs font-medium bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-white/5 cursor-pointer shrink-0';
+                }
+            });
+            renderTickets();
+        }
+
+        function getFilteredTickets() {
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const channel = document.getElementById('filter-channel')?.value || 'ALL';
+
+            return tickets.filter(t => {
+                const matchStatus = currentStatusFilter === 'ALL' || t.status === currentStatusFilter;
+                const matchChannel = channel === 'ALL' || t.channel === channel;
+                const matchQuery = !q || [
+                    t.ticketNo,
+                    t.originalId,
+                    t.requester,
+                    t.requesterType,
+                    t.org,
+                    t.channel,
+                    t.issue,
+                    t.notes
+                ].some(field => (field || '').toLowerCase().includes(q));
+
+                return matchStatus && matchChannel && matchQuery;
+            });
+        }
+
+        function renderTickets() {
+            const tbody = document.getElementById('ticket-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('ticket-count-label');
+            const filtered = getFilteredTickets();
+
+            countLabel.textContent = `Menampilkan ${filtered.length} dari ${tickets.length} tiket`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map(t => `
+                <tr class="hover:bg-white/[0.03] transition-colors align-top">
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="font-bold text-white">${escapeHTML(t.ticketNo)}</div>
+                        ${t.originalId ? `<div class="text-[11px] font-mono text-slate-400">ID: ${escapeHTML(t.originalId)}</div>` : ''}
+                        <div class="text-[11px] text-slate-500 mt-0.5">${formatDate(t.createdAt)}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-100">${escapeHTML(t.requester)}</div>
+                        ${t.org ? `<div class="text-xs text-slate-400">${escapeHTML(t.org)}</div>` : ''}
+                        <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium rounded bg-slate-800 text-slate-300 border border-white/5">
+                            ${escapeHTML(t.requesterType || 'Pelapor')}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 max-w-md">
+                        <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded theme-btn-soft border">
+                                ${escapeHTML(t.channel)}
+                            </span>
+                            ${renderPriorityBadge(t.priority)}
+                        </div>
+                        <p class="text-slate-200 font-medium leading-snug">${escapeHTML(t.issue)}</p>
+                        ${t.notes ? `<p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHTML(t.notes)}</p>` : ''}
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        ${renderStatusBadge(t.status)}
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="openTicketModal('${t.id}')" title="Edit Tiket"
+                                class="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer">
+                                <i data-lucide="square-pen" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openDeleteTicketModal('${t.id}')" title="Hapus Tiket"
+                                class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderStatusBadge(status) {
+            const map = {
+                'Baru': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+                'Dalam Proses': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                'Escalated LKPP': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                'Selesai': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+            };
+            const cls = map[status] || 'bg-slate-800 text-slate-300 border-white/10';
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${cls}">${escapeHTML(status)}</span>`;
+        }
+
+        function renderPriorityBadge(priority) {
+            if (priority === 'Mendesak') {
+                return `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">Mendesak</span>`;
+            }
+            if (priority === 'Tinggi') {
+                return `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Tinggi</span>`;
+            }
+            return '';
+        }
+
+        // =====================================================================
+        // TICKET MODAL & CRUD
+        // =====================================================================
+        function openTicketModal(editId = null) {
+            const form = document.getElementById('ticket-form');
+            form.reset();
+            document.getElementById('ticket-edit-id').value = '';
+
+            if (editId) {
+                const ticket = tickets.find(t => t.id === editId);
+                if (!ticket) return;
+                document.getElementById('ticket-modal-title').textContent = 'Edit Laporan Tiket';
+                document.getElementById('ticket-edit-id').value = ticket.id;
+                document.getElementById('f-ticket-no').value = ticket.ticketNo || '';
+                document.getElementById('f-original-id').value = ticket.originalId || '';
+                document.getElementById('f-requester-type').value = ticket.requesterType || 'Penyedia (Pelaku Usaha / CV / PT)';
+                document.getElementById('f-channel').value = ticket.channel || 'Katalog Elektronik v6';
+                document.getElementById('f-requester').value = ticket.requester || '';
+                document.getElementById('f-org').value = ticket.org || '';
+                document.getElementById('f-issue').value = ticket.issue || '';
+                document.getElementById('f-priority').value = ticket.priority || 'Normal';
+                document.getElementById('f-status').value = ticket.status || 'Baru';
+                document.getElementById('f-notes').value = ticket.notes || '';
+            } else {
+                document.getElementById('ticket-modal-title').textContent = 'Catat Laporan Tiket Baru';
+            }
+
+            document.getElementById('ticket-modal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => document.getElementById('f-ticket-no').focus(), 50);
+        }
+
+        function closeTicketModal() {
+            document.getElementById('ticket-modal').classList.add('hidden');
+        }
+
+        function handleTicketSubmit(event) {
+            event.preventDefault();
+            const editId = document.getElementById('ticket-edit-id').value;
+            const payload = {
+                ticketNo: document.getElementById('f-ticket-no').value.trim(),
+                originalId: document.getElementById('f-original-id').value.trim(),
+                requesterType: document.getElementById('f-requester-type').value,
+                channel: document.getElementById('f-channel').value,
+                requester: document.getElementById('f-requester').value.trim(),
+                org: document.getElementById('f-org').value.trim(),
+                issue: document.getElementById('f-issue').value.trim(),
+                priority: document.getElementById('f-priority').value,
+                status: document.getElementById('f-status').value,
+                notes: document.getElementById('f-notes').value.trim()
+            };
+
+            if (!payload.ticketNo || !payload.requester || !payload.issue) {
+                showToast('Mohon lengkapi field wajib bertanda (*).', 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = tickets.findIndex(t => t.id === editId);
+                if (idx !== -1) {
+                    tickets[idx] = { ...tickets[idx], ...payload, updatedAt: new Date().toISOString() };
+                    showToast(`Tiket ${payload.ticketNo} berhasil diperbarui.`, 'success');
+                }
+            } else {
+                tickets.unshift({
+                    id: 'TKT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    ...payload,
+                    createdAt: new Date().toISOString()
+                });
+                showToast(`Tiket ${payload.ticketNo} berhasil dicatat.`, 'success');
+            }
+
+            saveTicketsToStorage();
+            renderAll();
+            closeTicketModal();
+        }
+
+        function openDeleteTicketModal(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (!ticket) return;
+
+            document.getElementById('confirm-title').textContent = `Hapus Tiket ${ticket.ticketNo}?`;
+            document.getElementById('confirm-desc').textContent = `Laporan dari "${ticket.requester}" akan dihapus permanen.`;
+            const btn = document.getElementById('confirm-action-btn');
+            btn.className = 'flex-1 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-xl cursor-pointer';
+            btn.textContent = 'Ya, Hapus';
+            btn.onclick = () => {
+                tickets = tickets.filter(t => t.id !== id);
+                saveTicketsToStorage();
+                renderAll();
+                closeConfirmModal();
+                showToast(`Tiket ${ticket.ticketNo} dihapus.`, 'info');
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function openClearAllModal() {
+            if (tickets.length === 0) {
+                showToast('Tidak ada data tiket untuk dihapus.', 'info');
+                return;
+            }
+            document.getElementById('confirm-title').textContent = 'Hapus Semua Tiket Aktif?';
+            document.getElementById('confirm-desc').textContent = `Seluruh ${tickets.length} tiket aktif akan dihapus. Gunakan tombol Arsipkan Semua jika ingin menyimpannya ke arsip.`;
+            const btn = document.getElementById('confirm-action-btn');
+            btn.className = 'flex-1 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-xl cursor-pointer';
+            btn.textContent = 'Ya, Hapus';
+            btn.onclick = () => {
+                tickets = [];
+                saveTicketsToStorage();
+                renderAll();
+                closeConfirmModal();
+                showToast('Semua tiket aktif telah dihapus.', 'info');
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // OFFICER NAME & SIGNATURE (TTD)
+        // =====================================================================
+        function openOfficerModal() {
+            document.getElementById('off-name').value = officerProfile.name || '';
+            document.getElementById('off-nip').value = officerProfile.nip || '';
+            document.getElementById('off-role').value = officerProfile.role || 'Admin / Helpdesk LPSE & INAPROC';
+            document.getElementById('ttd-scale-range').value = officerProfile.signatureHeight || 54;
+            pendingTtdDataUrl = officerProfile.signatureDataUrl || '';
+
+            updateTtdScaleLabel();
+            syncTtdPreviewBox();
+            clearTtdCanvas();
+            switchSignTab('draw');
+
+            document.getElementById('officer-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeOfficerModal() {
+            document.getElementById('officer-modal').classList.add('hidden');
+        }
+
+        function switchSignTab(tab) {
+            const drawTab = document.getElementById('tab-draw-ttd');
+            const uploadTab = document.getElementById('tab-upload-ttd');
+            const drawPanel = document.getElementById('panel-draw-ttd');
+            const uploadPanel = document.getElementById('panel-upload-ttd');
+
+            if (tab === 'draw') {
+                drawTab.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold theme-btn-soft cursor-pointer';
+                uploadTab.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white cursor-pointer';
+                drawPanel.classList.remove('hidden');
+                uploadPanel.classList.add('hidden');
+            } else {
+                uploadTab.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold theme-btn-soft cursor-pointer';
+                drawTab.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white cursor-pointer';
+                uploadPanel.classList.remove('hidden');
+                drawPanel.classList.add('hidden');
+            }
+        }
+
+        function setupTtdCanvas() {
+            const canvas = document.getElementById('ttd-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            };
+
+            const startDraw = (e) => {
+                e.preventDefault();
+                isDrawingTtd = true;
+                lastTtdPoint = getPos(e);
+            };
+
+            const moveDraw = (e) => {
+                if (!isDrawingTtd) return;
+                e.preventDefault();
+                const pt = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(lastTtdPoint.x, lastTtdPoint.y);
+                ctx.lineTo(pt.x, pt.y);
+                ctx.stroke();
+                lastTtdPoint = pt;
+            };
+
+            const endDraw = () => {
+                isDrawingTtd = false;
+                lastTtdPoint = null;
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            window.addEventListener('touchend', endDraw);
+        }
+
+        function clearTtdCanvas() {
+            const canvas = document.getElementById('ttd-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function applyDrawnTtd() {
+            const canvas = document.getElementById('ttd-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            const hasInk = pixels.some((val, idx) => idx % 4 === 3 && val > 0);
+
+            if (!hasInk) {
+                showToast('Coretkan tanda tangan terlebih dahulu di kanvas.', 'error');
+                return;
+            }
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.fillStyle = '#ffffff';
+            tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            tCtx.drawImage(canvas, 0, 0);
+
+            pendingTtdDataUrl = tempCanvas.toDataURL('image/png');
+            syncTtdPreviewBox();
+            showToast('Coretan tanda tangan siap dipakai.', 'success');
+        }
+
+        function handleTtdUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Pilih berkas gambar tanda tangan (PNG/JPG).', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pendingTtdDataUrl = e.target.result;
+                syncTtdPreviewBox();
+                showToast('Gambar tanda tangan berhasil dimuat.', 'success');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeOfficerTtd() {
+            pendingTtdDataUrl = '';
+            syncTtdPreviewBox();
+            showToast('Tanda tangan dikosongkan.', 'info');
+        }
+
+        function updateTtdScaleLabel() {
+            const val = document.getElementById('ttd-scale-range').value;
+            document.getElementById('ttd-scale-val').textContent = `${val}px`;
+            const previewImg = document.getElementById('ttd-active-preview-img');
+            if (previewImg) {
+                previewImg.style.maxHeight = `${Math.min(56, Number(val))}px`;
+            }
+        }
+
+        function syncTtdPreviewBox() {
+            const img = document.getElementById('ttd-active-preview-img');
+            const emptyLbl = document.getElementById('ttd-empty-label');
+            const scaleVal = Number(document.getElementById('ttd-scale-range').value || 54);
+
+            if (pendingTtdDataUrl) {
+                img.src = pendingTtdDataUrl;
+                img.style.maxHeight = `${Math.min(56, scaleVal)}px`;
+                img.classList.remove('hidden');
+                emptyLbl.classList.add('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                emptyLbl.classList.remove('hidden');
+            }
+        }
+
+        function handleOfficerSubmit(event) {
+            event.preventDefault();
+            officerProfile = {
+                name: document.getElementById('off-name').value.trim(),
+                nip: document.getElementById('off-nip').value.trim(),
+                role: document.getElementById('off-role').value.trim() || 'Admin / Helpdesk LPSE & INAPROC',
+                signatureDataUrl: pendingTtdDataUrl,
+                signatureHeight: Number(document.getElementById('ttd-scale-range').value || 54)
+            };
+
+            saveOfficerToStorage();
+            applyOfficerToUI();
+            closeOfficerModal();
+            showToast('Nama & Tanda Tangan petugas tersimpan.', 'success');
+        }
+
+        function applyOfficerToUI() {
+            const nameEl = document.getElementById('print-sign-name');
+            const nipEl = document.getElementById('print-sign-nip');
+            const roleEl = document.getElementById('print-sign-role');
+            const signImg = document.getElementById('print-sign-img');
+            const signPlaceholder = document.getElementById('print-sign-placeholder');
+
+            if (nameEl) {
+                nameEl.textContent = officerProfile.name
+                    ? officerProfile.name
+                    : '......................................................';
+            }
+
+            if (nipEl) {
+                if (officerProfile.nip) {
+                    nipEl.textContent = officerProfile.nip;
+                    nipEl.classList.remove('hidden');
+                } else {
+                    nipEl.textContent = '';
+                    nipEl.classList.add('hidden');
+                }
+            }
+
+            if (roleEl) {
+                roleEl.textContent = officerProfile.role || 'Admin / Helpdesk LPSE & INAPROC';
+            }
+
+            if (signImg && signPlaceholder) {
+                if (officerProfile.signatureDataUrl) {
+                    signImg.src = officerProfile.signatureDataUrl;
+                    signImg.style.height = `${officerProfile.signatureHeight || 54}px`;
+                    signImg.classList.remove('hidden');
+                    signPlaceholder.classList.add('hidden');
+                } else {
+                    signImg.src = '';
+                    signImg.classList.add('hidden');
+                    signPlaceholder.classList.remove('hidden');
+                }
+            }
+        }
+
+        // =====================================================================
+        // PRINT PREVIEW & DIRECT PDF EXPORT
+        // =====================================================================
+        function openPrintPreview() {
+            applyLogoToUI();
+            applyOfficerToUI();
+
+            const now = new Date();
+            const dateStr = formatLongDateID(now);
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const channelFilter = document.getElementById('filter-channel')?.value || 'ALL';
+
+            document.getElementById('print-meta-date').textContent = `Dicetak: ${dateStr} pukul ${timeStr}`;
+            document.getElementById('print-meta-filter').textContent = `Filter Status: ${currentStatusFilter === 'ALL' ? 'Semua' : currentStatusFilter} | Sistem: ${channelFilter === 'ALL' ? 'Semua' : channelFilter}`;
+            document.getElementById('print-sign-place-date').textContent = `Marabahan, ${dateStr}`;
+
+            const filtered = getFilteredTickets();
+            const total = filtered.length;
+            const active = filtered.filter(t => t.status === 'Baru' || t.status === 'Dalam Proses').length;
+            const escalated = filtered.filter(t => t.status === 'Escalated LKPP').length;
+
+            document.getElementById('print-kpi-total').textContent = total;
+            document.getElementById('print-kpi-active').textContent = active;
+            document.getElementById('print-kpi-escalated').textContent = escalated;
+
+            const printBody = document.getElementById('print-table-body');
+            if (filtered.length === 0) {
+                printBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 px-4 border border-slate-300 text-center italic text-slate-500">
+                            Belum ada data tiket yang tercatat untuk dicetak.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                printBody.innerHTML = filtered.map((t, index) => `
+                    <tr class="border border-slate-300">
+                        <td class="py-2 px-2.5 border border-slate-300 text-center font-semibold text-slate-700">${index + 1}</td>
+                        <td class="py-2 px-2.5 border border-slate-300 font-bold text-slate-900">
+                            ${escapeHTML(t.ticketNo)}
+                            ${t.originalId ? `<div class="text-[10px] font-normal text-slate-500">ID: ${escapeHTML(t.originalId)}</div>` : ''}
+                        </td>
+                        <td class="py-2 px-2.5 border border-slate-300 text-slate-700">${formatDate(t.createdAt)}</td>
+                        <td class="py-2 px-2.5 border border-slate-300 text-slate-800">
+                            <div class="font-semibold">${escapeHTML(t.requester)}</div>
+                            ${t.org ? `<div class="text-[10px] text-slate-500">${escapeHTML(t.org)}</div>` : ''}
+                        </td>
+                        <td class="py-2 px-2.5 border border-slate-300 text-slate-800">${escapeHTML(t.channel)}</td>
+                        <td class="py-2 px-2.5 border border-slate-300 text-slate-800">
+                            ${escapeHTML(t.issue)}
+                            ${t.notes ? `<div class="text-[10px] text-slate-500 mt-0.5">Catatan: ${escapeHTML(t.notes)}</div>` : ''}
+                        </td>
+                        <td class="py-2 px-2.5 border border-slate-300 text-center font-semibold text-slate-900">${escapeHTML(t.status)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('print-preview-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePrintPreview() {
+            document.getElementById('print-preview-modal').classList.add('hidden');
+        }
+
+        function ensurePdfLibrariesLoaded() {
+            return new Promise((resolve) => {
+                if (typeof window.html2canvas === 'function' && window.jspdf && typeof window.jspdf.jsPDF === 'function') {
+                    resolve(true);
+                    return;
+                }
+
+                const loadScript = (src) => new Promise((res) => {
+                    const existing = document.querySelector(`script[src="${src}"]`);
+                    if (existing) {
+                        existing.addEventListener('load', () => res(true), { once: true });
+                        existing.addEventListener('error', () => res(false), { once: true });
+                        setTimeout(() => res(true), 1200);
+                        return;
+                    }
+                    const s = document.createElement('script');
+                    s.src = src;
+                    s.async = true;
+                    s.onload = () => res(true);
+                    s.onerror = () => res(false);
+                    document.head.appendChild(s);
+                });
+
+                Promise.all([
+                    loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+                    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+                ]).then(() => {
+                    resolve(typeof window.html2canvas === 'function' && !!(window.jspdf && window.jspdf.jsPDF));
+                });
+            });
+        }
+
+        async function downloadPDFDirect() {
+            const btn = document.getElementById('btn-download-pdf');
+            const originalBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span>Menyiapkan PDF...</span>`;
+            }
+
+            let exportContainer = null;
+
+            try {
+                const libsReady = await ensurePdfLibrariesLoaded();
+                if (!libsReady) {
+                    showToast('Membuka mode cetak standar...', 'info');
+                    window.print();
+                    return;
+                }
+
+                const sourceSheet = document.getElementById('print-preview-sheet');
+                if (!sourceSheet) return;
+
+                // Buat wadah kloning terpisah di luar modal agar tidak terpotong scroll/transform
+                exportContainer = document.createElement('div');
+                exportContainer.style.position = 'fixed';
+                exportContainer.style.left = '-10000px';
+                exportContainer.style.top = '0';
+                exportContainer.style.width = '1040px';
+                exportContainer.style.background = '#ffffff';
+                exportContainer.style.zIndex = '-1';
+
+                const clonedSheet = sourceSheet.cloneNode(true);
+                clonedSheet.classList.add('pdf-export-clean');
+                clonedSheet.style.width = '1040px';
+                clonedSheet.style.margin = '0';
+
+                // Pastikan gambar logo & TTD termuat penuh
+                const imgs = clonedSheet.querySelectorAll('img');
+                await Promise.all(Array.from(imgs).map(img => {
+                    if (!img.src || img.classList.contains('hidden')) return Promise.resolve();
+                    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+                    return new Promise(res => {
+                        img.onload = () => res();
+                        img.onerror = () => res();
+                        setTimeout(res, 1500);
+                    });
+                }));
+
+                exportContainer.appendChild(clonedSheet);
+                document.body.appendChild(exportContainer);
+
+                const canvas = await window.html2canvas(clonedSheet, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    width: 1040,
+                    windowWidth: 1040,
+                    scrollX: 0,
+                    scrollY: 0
+                });
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const margin = 8;
+                const usableWidth = pageWidth - margin * 2;
+                const usableHeight = pageHeight - margin * 2;
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const imgProps = pdf.getImageProperties(imgData);
+                let renderWidth = usableWidth;
+                let renderHeight = (imgProps.height * renderWidth) / imgProps.width;
+
+                // Jika tinggi melebihi 1 halaman A4 Landscape, sesuaikan agar tetap pas 1 lembar penuh
+                if (renderHeight > usableHeight) {
+                    const ratio = usableHeight / renderHeight;
+                    renderHeight = usableHeight;
+                    renderWidth = renderWidth * ratio;
+                }
+
+                const offsetX = (pageWidth - renderWidth) / 2;
+                const offsetY = margin;
+
+                pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'FAST');
+
+                const todayIso = new Date().toISOString().slice(0, 10);
+                pdf.save(`Laporan_Pusban_Helpdesk_Batola_${todayIso}.pdf`);
+                showToast('PDF berhasil diunduh.', 'success');
+            } catch (err) {
+                console.error('PDF Export Error:', err);
+                showToast('Gagal membuat file PDF langsung, membuka dialog cetak...', 'error');
+                window.print();
+            } finally {
+                if (exportContainer && exportContainer.parentNode) {
+                    exportContainer.parentNode.removeChild(exportContainer);
+                }
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        // =====================================================================
+        // CSV EXPORT & JSON BACKUP / RESTORE
+        // =====================================================================
+        function exportCSV() {
+            const filtered = getFilteredTickets();
+            if (filtered.length === 0) {
+                showToast('Tidak ada data tiket untuk diekspor.', 'info');
+                return;
+            }
+
+            const headers = [
+                'No',
+                'Nomor Tiket',
+                'Original ID',
+                'Tanggal',
+                'Kategori Pelapor',
+                'Nama Pemohon',
+                'Instansi / OPD',
+                'Channel / Sistem',
+                'Ringkasan Kendala',
+                'Prioritas',
+                'Status',
+                'Catatan'
+            ];
+
+            const rows = filtered.map((t, idx) => [
+                idx + 1,
+                t.ticketNo,
+                t.originalId || '',
+                formatDate(t.createdAt),
+                t.requesterType || '',
+                t.requester,
+                t.org || '',
+                t.channel,
+                t.issue,
+                t.priority || 'Normal',
+                t.status,
+                t.notes || ''
+            ]);
+
+            const csvContent = [headers, ...rows]
+                .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const todayIso = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.download = `Laporan_Pusban_Helpdesk_Batola_${todayIso}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`${filtered.length} data tiket diekspor ke CSV.`, 'success');
+        }
+
+        function backupJSON() {
+            const payload = {
+                instansi: document.getElementById('instansi-title').textContent,
+                officerProfile,
+                exportedAt: new Date().toISOString(),
+                tickets,
+                archivedTickets
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const todayIso = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.download = `Backup_Helpdesk_Batola_${todayIso}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('File cadangan JSON berhasil diunduh.', 'success');
+        }
+
+        function restoreJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.tickets)) {
+                        tickets = data.tickets;
+                        saveTicketsToStorage();
+                    }
+                    if (Array.isArray(data.archivedTickets)) {
+                        archivedTickets = data.archivedTickets;
+                        saveArchivedToStorage();
+                    }
+                    if (data.officerProfile && typeof data.officerProfile === 'object') {
+                        officerProfile = { ...officerProfile, ...data.officerProfile };
+                        saveOfficerToStorage();
+                    }
+                    renderAll();
+                    showToast('Data cadangan berhasil dipulihkan.', 'success');
+                } catch (_) {
+                    showToast('Format berkas JSON tidak valid.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =====================================================================
+        // UTILITIES & TOAST
+        // =====================================================================
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDate(isoStr) {
+            if (!isoStr) return '-';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return '-';
+            return d.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function formatLongDateID(d) {
+            return d.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+                info: 'bg-slate-900/95 border-white/15 text-slate-200'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+    </script>
+</body>
+</html>

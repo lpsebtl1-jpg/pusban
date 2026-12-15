@@ -1371,6 +1371,7 @@
         function saveTicketsToStorage() {
             try {
                 localStorage.setItem(STORAGE_TICKETS, JSON.stringify(tickets));
+                window.pusbanQueueSync?.();
             } catch (err) {
                 showToast('Gagal menyimpan data tiket ke browser.', 'error');
             }
@@ -1379,6 +1380,7 @@
         function saveArchivedToStorage() {
             try {
                 localStorage.setItem(STORAGE_ARCHIVED, JSON.stringify(archivedTickets));
+                window.pusbanQueueSync?.();
             } catch (err) {
                 showToast('Gagal menyimpan arsip tiket ke browser.', 'error');
             }
@@ -2492,5 +2494,40 @@
             }, 2800);
         }
     </script>
+
+<div id="cloud-bar" style="position:fixed;bottom:12px;left:12px;z-index:9998;background:#10251f;color:white;padding:8px 12px;border-radius:10px;font:12px Arial">Firebase: menghubungkan…</div>
+<div id="cloud-gate" style="position:fixed;inset:0;z-index:2147483647;background:#071a19;display:grid;place-items:center;color:white;font:16px Arial">
+<form id="cloud-form" style="width:min(90vw,380px);padding:24px;background:#15332e;border-radius:16px;display:grid;gap:12px">
+<h2 style="font-size:22px;font-weight:bold">PUSBAN HELPDESK BATOLA</h2>
+<p id="cloud-message">Masuk sekali untuk mengakses arsip bersama.</p>
+<input id="cloud-email" type="email" placeholder="Email admin" autocomplete="username" required style="padding:12px;color:black;background:white;border-radius:8px">
+<input id="cloud-password" type="password" placeholder="Password Firebase" autocomplete="current-password" required style="padding:12px;color:black;background:white;border-radius:8px">
+<button style="background:#047857;padding:12px;border-radius:8px" type="submit">Masuk</button>
+<button id="cloud-config" type="button" style="text-decoration:underline">Atur konfigurasi Firebase</button>
+</form></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore, collection, doc, getDocsFromServer, onSnapshot, writeBatch} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const gate=document.getElementById('cloud-gate'), msg=document.getElementById('cloud-message'), bar=document.getElementById('cloud-bar');
+const keyName='pusban_firebase_api_key';
+document.getElementById('cloud-config').onclick=()=>{const k=prompt('Salin nilai apiKey dari Firebase Project settings > Config (tanpa tanda kutip).',localStorage.getItem(keyName)||'');if(k?.trim()){localStorage.setItem(keyName,k.trim());location.reload();}};
+const key=localStorage.getItem(keyName);
+if(!key){msg.textContent='Pengaturan pertama: klik Atur konfigurasi Firebase dan tempel apiKey.';}
+else {
+const app=initializeApp({apiKey:key,authDomain:'pusban-helpdesk.firebaseapp.com',projectId:'pusban-helpdesk'});
+const auth=getAuth(app), db=getFirestore(app), col=collection(db,'arsip_pusban');
+let baseline=new Map(), ready=false, busy=false, queued=false, timer, unsub;
+const status=t=>bar.textContent='Firebase: '+t;
+const localMap=()=>new Map([...tickets.map(t=>[t.id,{bucket:'active',ticket:t}]),...archivedTickets.map(t=>[t.id,{bucket:'archive',ticket:t}])]);
+const remoteMap=s=>new Map(s.docs.filter(d=>d.id.startsWith('ticket_')&&d.data().ticket?.id).map(d=>[d.data().ticket.id,d.data()]));
+function apply(m){baseline=m;tickets=[...m.values()].filter(x=>x.bucket==='active').map(x=>x.ticket);archivedTickets=[...m.values()].filter(x=>x.bucket==='archive').map(x=>x.ticket);localStorage.setItem(STORAGE_TICKETS,JSON.stringify(tickets));localStorage.setItem(STORAGE_ARCHIVED,JSON.stringify(archivedTickets));renderAll();renderArchivedTickets();}
+async function flush(){if(!ready||busy)return;queued=false;busy=true;const now=localMap();try{const ops=[];for(const [id,v] of now)if(JSON.stringify(v)!==JSON.stringify(baseline.get(id)))ops.push([id,v]);for(const id of baseline.keys())if(!now.has(id))ops.push([id,null]);for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);for(const [id,v] of ops.slice(i,i+400)){const r=doc(col,'ticket_'+id);v?b.set(r,v):b.delete(r);}await b.commit();}baseline=now;status('tersinkron');}catch(e){status('gagal sinkron — data lokal tetap ada');console.error(e);queued=true;}finally{busy=false;if(queued)timer=setTimeout(flush,3000);}}
+window.pusbanQueueSync=()=>{if(!ready)return;queued=true;clearTimeout(timer);timer=setTimeout(flush,100);};
+document.getElementById('cloud-form').onsubmit=async e=>{e.preventDefault();try{msg.textContent='Menghubungkan…';await signInWithEmailAndPassword(auth,document.getElementById('cloud-email').value,document.getElementById('cloud-password').value);document.getElementById('cloud-password').value='';}catch(e){msg.textContent='Login gagal: '+e.code;}};
+onAuthStateChanged(auth,async user=>{ready=false;unsub?.();gate.style.display='grid';if(!user)return;try{const old=localMap(), remote=remoteMap(await getDocsFromServer(col));baseline=remote; if(old.size&&[...old.keys()].some(id=>!remote.has(id))&&confirm('Ada tiket lokal yang belum ada di cloud. Impor tiket tersebut? Pastikan ini perangkat sumber data yang benar.')){const merged=new Map(remote);for(const [id,v] of old)if(!merged.has(id))merged.set(id,v);apply(merged);baseline=remote;ready=true;await flush();}else apply(remote);ready=true;gate.style.display='none';status('tersambung');unsub=onSnapshot(col,s=>{if(!s.metadata.hasPendingWrites&&!busy&&!queued){apply(remoteMap(s));status('tersinkron');}},e=>status('akses gagal: '+e.code));}catch(e){msg.textContent='Database gagal: '+(e.code||e.message);await signOut(auth);}});
+}
+</script>
+
 </body>
 </html>
